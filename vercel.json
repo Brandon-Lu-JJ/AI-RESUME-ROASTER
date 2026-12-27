@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/roast",
+      "destination": "https://ai-resume-roaster-production-8afe6270.up.railway.app/api/roast"
+    }
+  ]
+}
