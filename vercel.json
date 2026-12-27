@@ -3,6 +3,10 @@
     {
       "source": "/api/roast",
       "destination": "https://ai-resume-roaster-production-8afe6270.up.railway.app/api/roast"
+    },
+    {
+      "source": "/api/upload",
+      "destination": "https://ai-resume-roaster-production-8afe6270.up.railway.app/api/upload"
     }
   ]
 }

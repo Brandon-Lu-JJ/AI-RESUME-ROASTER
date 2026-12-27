@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import{ Router } from 'express'
 import { fetch as undiciFetch } from 'undici'
+import { ROAST_PROMPT, buildRoastInput, parseRoastResponse } from './roastPrompt.js'
 const router = Router ()
 const httpFetch =
     typeof globalThis.fetch === 'function'
@@ -29,24 +30,22 @@ if (!apiKey) {
 
 try {
     const anthropic = new Anthropic({ apiKey, fetch: httpFetch })
-    const userContent = 'You are a witty, brutally honest resume reviewer. Read this resume and provide a short roast that is funny, but also genuinely useful and actionable for the candidate. End with three concrete suggestions for improvement. Then append the resume text again, so the candidate can see the suggestions and improve their resume.'
     const response = await anthropic.messages.create({
         model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
         max_tokens: 1000,
-        system: userContent,
+        system: ROAST_PROMPT,
         messages: [
-            { role: 'user', content: resumeText },
+            { role: 'user', content: buildRoastInput(resumeText) },
         ],
     })
-    const firstBlock = response.content[0]
-    const roast = firstBlock.type === 'text' ? firstBlock.text : ''
+    const result = parseRoastResponse(response)
 
-    if (!roast) {
+    if (!result) {
         return res.status(500) .json({ error: 'Unexpected response shaped from AI'
         })
     }
 
-    return res.json({ roast })
+    return res.json(result)
 } catch (err) {
     console.error(err)
     return res.status(500) .json({ error: 'Something went wrong while generating your roast. Please try again later.' })
