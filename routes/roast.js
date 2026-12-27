@@ -33,8 +33,8 @@ try {
     const response = await anthropic.messages.create({
         model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
         max_tokens: 1000,
+        system: userContent,
         messages: [
-            { role: 'system', content: userContent },
             { role: 'user', content: resumeText },
         ],
     })
