@@ -38,14 +38,7 @@ try {
             { role: 'user', content: buildRoastInput(resumeText) },
         ],
     })
-    const result = parseRoastResponse(response)
-
-    if (!result) {
-        return res.status(500) .json({ error: 'Unexpected response shaped from AI'
-        })
-    }
-
-    return res.json(result)
+    return res.json(parseRoastResponse(response))
 } catch (err) {
     console.error(err)
     return res.status(500) .json({ error: 'Something went wrong while generating your roast. Please try again later.' })

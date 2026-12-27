@@ -110,22 +110,48 @@ export default function App() {
         body: JSON.stringify({ resumeText: resumeText.trim() }),
       })
 
-      const data = await response.json().catch(() => ({}))
+      let data = null
+      try {
+        data = JSON.parse(await response.text())
+      } catch {
+        // Handled below without rendering an unreadable response.
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || 'Could not roast this resume. Please try again.')
+        throw new Error(
+          typeof data?.error === 'string' && data.error.trim()
+            ? data.error
+            : 'Could not roast this resume. Please try again.',
+        )
       }
 
-      if (!data.roast) {
-        throw new Error('The roast came back empty. Please try again.')
-      }
+      if (typeof data?.roast !== 'string' || !data.roast.trim()) {
+        setResult({
+          roast: 'We could not read the review returned by the server. Your resume is still here, so you can try again.',
+          suggestions: [],
+          score: null,
+          fallback: true,
+          resumeText: resumeText.trim(),
+        })
+      } else {
+        const suggestions = Array.isArray(data.suggestions)
+          ? data.suggestions.filter((item) => typeof item === 'string' && item.trim())
+          : []
+        const hasValidScore =
+          Number.isInteger(data.score) && data.score >= 0 && data.score <= 100
 
-      setResult({
-        roast: data.roast,
-        suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
-        score: typeof data.score === 'number' ? data.score : null,
-        resumeText: resumeText.trim(),
-      })
+        setResult({
+          roast: data.roast,
+          suggestions,
+          score: hasValidScore ? data.score : null,
+          fallback: Boolean(
+            data.fallback ||
+            (data.suggestions !== undefined && suggestions.length !== 3) ||
+            (data.score != null && !hasValidScore),
+          ),
+          resumeText: resumeText.trim(),
+        })
+      }
       setResultKey((key) => key + 1)
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
@@ -322,6 +348,11 @@ export default function App() {
                 </p>
               )}
             </div>
+            {result.fallback && (
+              <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800">
+                This review is incomplete because the AI response was unexpected. You can submit your resume again for a full review.
+              </p>
+            )}
             <p className="whitespace-pre-wrap break-words text-sm leading-7 text-zinc-700">{result.roast}</p>
 
             {result.suggestions.length > 0 && (

@@ -79,14 +79,7 @@ function roastApiPlugin(env) {
             messages: [{ role: 'user', content: buildRoastInput(resumeText) }],
           })
 
-          const result = parseRoastResponse(response)
-
-          if (!result) {
-            sendJson(res, 500, { error: 'Unexpected response shaped from AI' })
-            return
-          }
-
-          sendJson(res, 200, result)
+          sendJson(res, 200, parseRoastResponse(response))
         } catch (error) {
           console.error(error)
           sendJson(res, 500, {
